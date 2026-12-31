@@ -4,30 +4,111 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAMNAN AI Voice Studio</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#120d29;color:white;font-family:Arial}
-main{max-width:550px;margin:30px auto;padding:24px;background:#21183e;border-radius:20px}
-h1{text-align:center;color:#d1b3ff}
-label{display:block;margin:18px 0 8px}
-textarea,select{width:100%;padding:12px;background:#100d20;color:white;border:1px solid #8760bb;border-radius:8px}
-textarea{height:140px}
-button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:8px;background:#9149e8;color:white;font-size:17px;font-weight:bold}
+
+body{
+margin:0;
+padding:20px;
+background:linear-gradient(135deg,#100c2b,#25104b,#080817);
+color:white;
+font-family:Arial,sans-serif;
+min-height:100vh;
+}
+
+main{
+max-width:550px;
+margin:25px auto;
+padding:25px;
+background:#21183e;
+border:1px solid #6342a5;
+border-radius:22px;
+}
+
+h1{
+text-align:center;
+color:#d1b3ff;
+font-size:26px;
+}
+
+label{
+display:block;
+margin:18px 0 8px;
+font-weight:bold;
+}
+
+textarea,select{
+width:100%;
+padding:14px;
+background:#100d20;
+color:white;
+border:1px solid #8760bb;
+border-radius:10px;
+font-size:16px;
+}
+
+textarea{
+height:150px;
+resize:vertical;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:20px;
+border:0;
+border-radius:10px;
+background:linear-gradient(90deg,#8b45ee,#bd56e8);
+color:white;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+}
+
 button:disabled{opacity:.5}
-audio{width:100%;margin-top:20px}
-#download{display:none;text-align:center;padding:14px;margin-top:15px;background:#238b57;color:white;border-radius:8px;text-decoration:none}
-#status{text-align:center;color:#d1b3ff}
+
+audio{
+width:100%;
+margin-top:20px;
+}
+
+#download{
+display:none;
+text-align:center;
+padding:14px;
+margin-top:15px;
+background:#238b57;
+color:white;
+border-radius:10px;
+text-decoration:none;
+font-weight:bold;
+}
+
+#status{
+text-align:center;
+color:#d1b3ff;
+overflow-wrap:anywhere;
+}
 </style>
 </head>
+
 <body>
+
 <main>
+
 <h1>🎙️ SAMNAN AI Voice Studio</h1>
-<p style="text-align:center">AI Voice & MP3 Generator</p>
+
+<p style="text-align:center">
+AI Voice & Cartoon Voice Generator
+</p>
 
 <label>अपना टेक्स्ट लिखें</label>
-<textarea id="text" placeholder="यहाँ टेक्स्ट लिखें..."></textarea>
+
+<textarea id="text" placeholder="यहाँ अपना टेक्स्ट लिखें..."></textarea>
 
 <label>AI Voice चुनें</label>
+
 <select id="voice">
 <option value="hi-IN-MadhurNeural">हिंदी पुरुष — Madhur</option>
 <option value="hi-IN-SwaraNeural">हिंदी महिला — Swara</option>
@@ -35,68 +116,105 @@ audio{width:100%;margin-top:20px}
 <option value="en-US-JennyNeural">English Female</option>
 </select>
 
-<button id="generate" onclick="generateVoice()">🎙️ Generate AI Voice</button>
+<label>Voice Effect चुनें</label>
 
-<p id="status">Ready!</p>
+<select id="cartoon">
+<option value="normal">Normal Voice</option>
+<option value="mouse">🐭 Mouse Voice</option>
+<option value="chipmunk">🐿️ Chipmunk Voice</option>
+<option value="robot">🤖 Robot Voice</option>
+<option value="monster">👹 Monster Voice</option>
+<option value="comedy">😂 Comedy Voice</option>
+</select>
+
+<button id="generate" onclick="generateVoice()">
+🎙️ Generate AI Voice
+</button>
+
+<p id="status">Ready to create your voice!</p>
+
 <audio id="player" controls></audio>
-<a id="download" download="samnan-voice.mp3">⬇️ Download MP3</a>
+
+<a id="download" download="samnan-voice.mp3">
+⬇️ Download MP3
+</a>
+
 </main>
 
 <script>
+
 const API_URL="https://samnan-ai-voice-backend.onrender.com/voice";
+
 let oldURL=null;
 
 async function generateVoice(){
-  const text=document.getElementById("text").value.trim();
-  const voice=document.getElementById("voice").value;
-  const status=document.getElementById("status");
-  const button=document.getElementById("generate");
-  const download=document.getElementById("download");
 
-  if(!text){
-    status.textContent="पहले टेक्स्ट लिखो भाई!";
-    return;
-  }
+const text=document.getElementById("text").value.trim();
+const voice=document.getElementById("voice").value;
+const cartoon=document.getElementById("cartoon").value;
 
-  button.disabled=true;
-  download.style.display="none";
-  status.textContent="आवाज़ बन रही है, थोड़ा इंतजार करें...";
+const status=document.getElementById("status");
+const button=document.getElementById("generate");
+const download=document.getElementById("download");
+const player=document.getElementById("player");
 
-  try{
-    const data=new FormData();
-    data.append("text",text);
-    data.append("voice",voice);
-
-    const response=await fetch(API_URL,{
-      method:"POST",
-      body:data
-    });
-
-    if(!response.ok){
-      const error=await response.text();
-      throw new Error(error);
-    }
-
-    const blob=await response.blob();
-
-    if(!blob.type.includes("audio")){
-      throw new Error("Backend ने आवाज़ नहीं भेजी।");
-    }
-
-    if(oldURL) URL.revokeObjectURL(oldURL);
-
-    oldURL=URL.createObjectURL(blob);
-    document.getElementById("player").src=oldURL;
-    download.href=oldURL;
-    download.style.display="block";
-    status.textContent="आवाज़ तैयार है!";
-
-  }catch(error){
-    status.textContent="Error: "+error.message;
-  }finally{
-    button.disabled=false;
-  }
+if(!text){
+status.textContent="पहले टेक्स्ट लिखो भाई!";
+return;
 }
+
+button.disabled=true;
+download.style.display="none";
+status.textContent="आवाज़ बन रही है...";
+
+try{
+
+const data=new FormData();
+
+data.append("text",text);
+data.append("voice",voice);
+data.append("cartoon",cartoon);
+
+const response=await fetch(API_URL,{
+method:"POST",
+body:data
+});
+
+if(!response.ok){
+throw new Error(await response.text());
+}
+
+const blob=await response.blob();
+
+if(!blob.type.includes("audio")){
+throw new Error("Backend ने आवाज़ नहीं भेजी।");
+}
+
+if(oldURL){
+URL.revokeObjectURL(oldURL);
+}
+
+oldURL=URL.createObjectURL(blob);
+
+player.src=oldURL;
+download.href=oldURL;
+download.style.display="block";
+
+status.textContent="✅ आवाज़ तैयार है!";
+
+}catch(error){
+
+status.textContent="Error: "+error.message;
+
+}finally{
+
+button.disabled=false;
+
+}
+
+}
+
 </script>
+
 </body>
 </html>
