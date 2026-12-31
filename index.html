@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMNAN AI Voice Studio</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#100c2b,#25104b,#080817);
+  color:white;
+  min-height:100vh;
+  padding:20px;
+}
+.container{
+  max-width:650px;
+  margin:25px auto;
+  background:#19152f;
+  border:1px solid #6342a5;
+  border-radius:22px;
+  padding:25px;
+  box-shadow:0 10px 40px #0008;
+}
+h1{
+  text-align:center;
+  color:#c7a5ff;
+  font-size:27px;
+}
+.subtitle{
+  text-align:center;
+  color:#bbb;
+  margin-bottom:25px;
+}
+label{
+  display:block;
+  margin:18px 0 8px;
+  font-weight:bold;
+}
+textarea,select{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:1px solid #7052a9;
+  background:#100d20;
+  color:white;
+  font-size:16px;
+}
+textarea{
+  height:130px;
+  resize:vertical;
+}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:15px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(90deg,#8b45ee,#bd56e8);
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:active{
+  transform:scale(.98);
+}
+.secondary{
+  background:#393052;
+}
+.status{
+  text-align:center;
+  color:#c9aaff;
+  margin-top:15px;
+  min-height:22px;
+}
+.footer{
+  text-align:center;
+  color:#999;
+  font-size:12px;
+  margin-top:25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎙️ SAMNAN AI Voice Studio</h1>
+
+<p class="subtitle">Your Voice, Your Style!</p>
+
+<label>अपना Text लिखें</label>
+<textarea id="text" placeholder="यहाँ अपना टेक्स्ट लिखें..."></textarea>
+
+<label>Voice चुनें</label>
+<select id="voice">
+<option value="">Default Voice</option>
+</select>
+
+<label>Voice Effect चुनें</label>
+<select id="effect">
+<option value="normal">Normal Voice</option>
+<option value="mouse">🐭 Mouse Voice</option>
+<option value="chipmunk">🐿️ Chipmunk Voice</option>
+<option value="robot">🤖 Robot Voice</option>
+<option value="monster">👹 Monster Voice</option>
+<option value="comedy">😂 Comedy Voice</option>
+</select>
+
+<label>Voice Speed</label>
+<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1" style="width:100%">
+
+<label>Voice Pitch</label>
+<input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1" style="width:100%">
+
+<button onclick="speak()">▶ Generate Voice</button>
+<button class="secondary" onclick="pauseVoice()">⏸ Pause</button>
+<button class="secondary" onclick="resumeVoice()">▶ Resume</button>
+<button class="secondary" onclick="stopVoice()">⏹ Stop</button>
+
+<p class="status" id="status">Ready to create your voice!</p>
+
+<div class="footer">
+© 2026 SAMNAN AI Voice Studio
+</div>
+
+</div>
+
+<script>
+
+let voices = [];
+
+function loadVoices(){
+  voices = speechSynthesis.getVoices();
+  const select = document.getElementById("voice");
+  select.innerHTML = '<option value="">Default Voice</option>';
+
+  voices.forEach((voice,index)=>{
+    let option = document.createElement("option");
+    option.value = index;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    select.appendChild(option);
+  });
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(){
+
+  let text = document.getElementById("text").value.trim();
+
+  if(!text){
+    document.getElementById("status").innerText = "पहले कुछ Text लिखें!";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  let utterance = new SpeechSynthesisUtterance(text);
+
+  let voiceIndex = document.getElementById("voice").value;
+
+  if(voiceIndex !== ""){
+    utterance.voice = voices[Number(voiceIndex)];
+  }
+
+  let effect = document.getElementById("effect").value;
+
+  let speed = Number(document.getElementById("speed").value);
+  let pitch = Number(document.getElementById("pitch").value);
+
+  if(effect === "mouse"){
+    speed *= 1.4;
+    pitch *= 1.8;
+  }
+
+  if(effect === "chipmunk"){
+    speed *= 1.3;
+    pitch *= 2;
+  }
+
+  if(effect === "robot"){
+    pitch *= 0.7;
+  }
+
+  if(effect === "monster"){
+    speed *= 0.75;
+    pitch *= 0.5;
+  }
+
+  if(effect === "comedy"){
+    pitch *= 1.4;
+  }
+
+  utterance.rate = Math.max(0.1,Math.min(10,speed));
+  utterance.pitch = Math.max(0,Math.min(2,pitch));
+
+  utterance.onstart = ()=>{
+    document.getElementById("status").innerText = "🔊 Playing Voice...";
+  };
+
+  utterance.onend = ()=>{
+    document.getElementById("status").innerText = "✅ Voice Completed!";
+  };
+
+  utterance.onerror = ()=>{
+    document.getElementById("status").innerText = "Voice error. Try again.";
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function pauseVoice(){
+  speechSynthesis.pause();
+  document.getElementById("status").innerText = "⏸ Voice Paused";
+}
+
+function resumeVoice(){
+  speechSynthesis.resume();
+  document.getElementById("status").innerText = "▶ Voice Resumed";
+}
+
+function stopVoice(){
+  speechSynthesis.cancel();
+  document.getElementById("status").innerText = "⏹ Voice Stopped";
+}
+
+</script>
+
+</body>
+</html>
