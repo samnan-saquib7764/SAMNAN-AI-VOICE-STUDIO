@@ -2,237 +2,101 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAMNAN AI Voice Studio</title>
-
 <style>
-*{
-  box-sizing:border-box;
-}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(135deg,#100c2b,#25104b,#080817);
-  color:white;
-  min-height:100vh;
-  padding:20px;
-}
-.container{
-  max-width:650px;
-  margin:25px auto;
-  background:#19152f;
-  border:1px solid #6342a5;
-  border-radius:22px;
-  padding:25px;
-  box-shadow:0 10px 40px #0008;
-}
-h1{
-  text-align:center;
-  color:#c7a5ff;
-  font-size:27px;
-}
-.subtitle{
-  text-align:center;
-  color:#bbb;
-  margin-bottom:25px;
-}
-label{
-  display:block;
-  margin:18px 0 8px;
-  font-weight:bold;
-}
-textarea,select{
-  width:100%;
-  padding:14px;
-  border-radius:12px;
-  border:1px solid #7052a9;
-  background:#100d20;
-  color:white;
-  font-size:16px;
-}
-textarea{
-  height:130px;
-  resize:vertical;
-}
-button{
-  width:100%;
-  padding:15px;
-  margin-top:15px;
-  border:0;
-  border-radius:12px;
-  background:linear-gradient(90deg,#8b45ee,#bd56e8);
-  color:white;
-  font-size:17px;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:active{
-  transform:scale(.98);
-}
-.secondary{
-  background:#393052;
-}
-.status{
-  text-align:center;
-  color:#c9aaff;
-  margin-top:15px;
-  min-height:22px;
-}
-.footer{
-  text-align:center;
-  color:#999;
-  font-size:12px;
-  margin-top:25px;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#120d29;color:white;font-family:Arial}
+main{max-width:550px;margin:30px auto;padding:24px;background:#21183e;border-radius:20px}
+h1{text-align:center;color:#d1b3ff}
+label{display:block;margin:18px 0 8px}
+textarea,select{width:100%;padding:12px;background:#100d20;color:white;border:1px solid #8760bb;border-radius:8px}
+textarea{height:140px}
+button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:8px;background:#9149e8;color:white;font-size:17px;font-weight:bold}
+button:disabled{opacity:.5}
+audio{width:100%;margin-top:20px}
+#download{display:none;text-align:center;padding:14px;margin-top:15px;background:#238b57;color:white;border-radius:8px;text-decoration:none}
+#status{text-align:center;color:#d1b3ff}
 </style>
 </head>
-
 <body>
-
-<div class="container">
-
+<main>
 <h1>🎙️ SAMNAN AI Voice Studio</h1>
+<p style="text-align:center">AI Voice & MP3 Generator</p>
 
-<p class="subtitle">Your Voice, Your Style!</p>
+<label>अपना टेक्स्ट लिखें</label>
+<textarea id="text" placeholder="यहाँ टेक्स्ट लिखें..."></textarea>
 
-<label>अपना Text लिखें</label>
-<textarea id="text" placeholder="यहाँ अपना टेक्स्ट लिखें..."></textarea>
-
-<label>Voice चुनें</label>
+<label>AI Voice चुनें</label>
 <select id="voice">
-<option value="">Default Voice</option>
+<option value="hi-IN-MadhurNeural">हिंदी पुरुष — Madhur</option>
+<option value="hi-IN-SwaraNeural">हिंदी महिला — Swara</option>
+<option value="en-US-GuyNeural">English Male</option>
+<option value="en-US-JennyNeural">English Female</option>
 </select>
 
-<label>Voice Effect चुनें</label>
-<select id="effect">
-<option value="normal">Normal Voice</option>
-<option value="mouse">🐭 Mouse Voice</option>
-<option value="chipmunk">🐿️ Chipmunk Voice</option>
-<option value="robot">🤖 Robot Voice</option>
-<option value="monster">👹 Monster Voice</option>
-<option value="comedy">😂 Comedy Voice</option>
-</select>
+<button id="generate" onclick="generateVoice()">🎙️ Generate AI Voice</button>
 
-<label>Voice Speed</label>
-<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1" style="width:100%">
-
-<label>Voice Pitch</label>
-<input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1" style="width:100%">
-
-<button onclick="speak()">▶ Generate Voice</button>
-<button class="secondary" onclick="pauseVoice()">⏸ Pause</button>
-<button class="secondary" onclick="resumeVoice()">▶ Resume</button>
-<button class="secondary" onclick="stopVoice()">⏹ Stop</button>
-
-<p class="status" id="status">Ready to create your voice!</p>
-
-<div class="footer">
-© 2026 SAMNAN AI Voice Studio
-</div>
-
-</div>
+<p id="status">Ready!</p>
+<audio id="player" controls></audio>
+<a id="download" download="samnan-voice.mp3">⬇️ Download MP3</a>
+</main>
 
 <script>
+const API_URL="https://samnan-ai-voice-backend.onrender.com/voice";
+let oldURL=null;
 
-let voices = [];
-
-function loadVoices(){
-  voices = speechSynthesis.getVoices();
-  const select = document.getElementById("voice");
-  select.innerHTML = '<option value="">Default Voice</option>';
-
-  voices.forEach((voice,index)=>{
-    let option = document.createElement("option");
-    option.value = index;
-    option.textContent = voice.name + " (" + voice.lang + ")";
-    select.appendChild(option);
-  });
-}
-
-speechSynthesis.onvoiceschanged = loadVoices;
-loadVoices();
-
-function speak(){
-
-  let text = document.getElementById("text").value.trim();
+async function generateVoice(){
+  const text=document.getElementById("text").value.trim();
+  const voice=document.getElementById("voice").value;
+  const status=document.getElementById("status");
+  const button=document.getElementById("generate");
+  const download=document.getElementById("download");
 
   if(!text){
-    document.getElementById("status").innerText = "पहले कुछ Text लिखें!";
+    status.textContent="पहले टेक्स्ट लिखो भाई!";
     return;
   }
 
-  speechSynthesis.cancel();
+  button.disabled=true;
+  download.style.display="none";
+  status.textContent="आवाज़ बन रही है, थोड़ा इंतजार करें...";
 
-  let utterance = new SpeechSynthesisUtterance(text);
+  try{
+    const data=new FormData();
+    data.append("text",text);
+    data.append("voice",voice);
 
-  let voiceIndex = document.getElementById("voice").value;
+    const response=await fetch(API_URL,{
+      method:"POST",
+      body:data
+    });
 
-  if(voiceIndex !== ""){
-    utterance.voice = voices[Number(voiceIndex)];
+    if(!response.ok){
+      const error=await response.text();
+      throw new Error(error);
+    }
+
+    const blob=await response.blob();
+
+    if(!blob.type.includes("audio")){
+      throw new Error("Backend ने आवाज़ नहीं भेजी।");
+    }
+
+    if(oldURL) URL.revokeObjectURL(oldURL);
+
+    oldURL=URL.createObjectURL(blob);
+    document.getElementById("player").src=oldURL;
+    download.href=oldURL;
+    download.style.display="block";
+    status.textContent="आवाज़ तैयार है!";
+
+  }catch(error){
+    status.textContent="Error: "+error.message;
+  }finally{
+    button.disabled=false;
   }
-
-  let effect = document.getElementById("effect").value;
-
-  let speed = Number(document.getElementById("speed").value);
-  let pitch = Number(document.getElementById("pitch").value);
-
-  if(effect === "mouse"){
-    speed *= 1.4;
-    pitch *= 1.8;
-  }
-
-  if(effect === "chipmunk"){
-    speed *= 1.3;
-    pitch *= 2;
-  }
-
-  if(effect === "robot"){
-    pitch *= 0.7;
-  }
-
-  if(effect === "monster"){
-    speed *= 0.75;
-    pitch *= 0.5;
-  }
-
-  if(effect === "comedy"){
-    pitch *= 1.4;
-  }
-
-  utterance.rate = Math.max(0.1,Math.min(10,speed));
-  utterance.pitch = Math.max(0,Math.min(2,pitch));
-
-  utterance.onstart = ()=>{
-    document.getElementById("status").innerText = "🔊 Playing Voice...";
-  };
-
-  utterance.onend = ()=>{
-    document.getElementById("status").innerText = "✅ Voice Completed!";
-  };
-
-  utterance.onerror = ()=>{
-    document.getElementById("status").innerText = "Voice error. Try again.";
-  };
-
-  speechSynthesis.speak(utterance);
 }
-
-function pauseVoice(){
-  speechSynthesis.pause();
-  document.getElementById("status").innerText = "⏸ Voice Paused";
-}
-
-function resumeVoice(){
-  speechSynthesis.resume();
-  document.getElementById("status").innerText = "▶ Voice Resumed";
-}
-
-function stopVoice(){
-  speechSynthesis.cancel();
-  document.getElementById("status").innerText = "⏹ Voice Stopped";
-}
-
 </script>
-
 </body>
 </html>
