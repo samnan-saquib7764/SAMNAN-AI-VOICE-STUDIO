@@ -53,6 +53,11 @@ height:150px;
 resize:vertical;
 }
 
+input[type=range]{
+width:100%;
+accent-color:#b65cff;
+}
+
 button{
 width:100%;
 padding:15px;
@@ -63,7 +68,6 @@ background:linear-gradient(90deg,#8b45ee,#bd56e8);
 color:white;
 font-size:17px;
 font-weight:bold;
-cursor:pointer;
 }
 
 button:disabled{opacity:.5}
@@ -94,21 +98,15 @@ overflow-wrap:anywhere;
 </head>
 
 <body>
-
 <main>
 
 <h1>🎙️ SAMNAN AI Voice Studio</h1>
-
-<p style="text-align:center">
-AI Voice & Cartoon Voice Generator
-</p>
+<p style="text-align:center">AI Voice & Cartoon Voice Generator</p>
 
 <label>अपना टेक्स्ट लिखें</label>
-
 <textarea id="text" placeholder="यहाँ अपना टेक्स्ट लिखें..."></textarea>
 
 <label>AI Voice चुनें</label>
-
 <select id="voice">
 <option value="hi-IN-MadhurNeural">हिंदी पुरुष — Madhur</option>
 <option value="hi-IN-SwaraNeural">हिंदी महिला — Swara</option>
@@ -117,7 +115,6 @@ AI Voice & Cartoon Voice Generator
 </select>
 
 <label>Voice Effect चुनें</label>
-
 <select id="cartoon">
 <option value="normal">Normal Voice</option>
 <option value="mouse">🐭 Mouse Voice</option>
@@ -127,11 +124,21 @@ AI Voice & Cartoon Voice Generator
 <option value="comedy">😂 Comedy Voice</option>
 </select>
 
+<label>⚡ Voice Speed: <span id="speedValue">0</span>%</label>
+<input id="speed" type="range" min="-50" max="100" value="0"
+oninput="speedValue.textContent=this.value">
+
+<label>🎚️ Voice Pitch: <span id="pitchValue">0</span> Hz</label>
+<input id="pitch" type="range" min="-50" max="50" value="0"
+oninput="pitchValue.textContent=this.value">
+
+<button onclick="resetControls()">Reset Speed & Pitch</button>
+
 <button id="generate" onclick="generateVoice()">
 🎙️ Generate AI Voice
 </button>
 
-<p id="status">Ready to create your voice!</p>
+<p id="status">Ready!</p>
 
 <audio id="player" controls></audio>
 
@@ -142,17 +149,19 @@ AI Voice & Cartoon Voice Generator
 </main>
 
 <script>
-
 const API_URL="https://samnan-ai-voice-backend.onrender.com/voice";
-
 let oldURL=null;
+
+function resetControls(){
+speed.value=0;
+pitch.value=0;
+speedValue.textContent=0;
+pitchValue.textContent=0;
+}
 
 async function generateVoice(){
 
 const text=document.getElementById("text").value.trim();
-const voice=document.getElementById("voice").value;
-const cartoon=document.getElementById("cartoon").value;
-
 const status=document.getElementById("status");
 const button=document.getElementById("generate");
 const download=document.getElementById("download");
@@ -165,15 +174,24 @@ return;
 
 button.disabled=true;
 download.style.display="none";
-status.textContent="आवाज़ बन रही है...";
+player.removeAttribute("src");
+player.load();
+
+if(oldURL){
+URL.revokeObjectURL(oldURL);
+oldURL=null;
+}
+
+status.textContent="⏳ आवाज़ बन रही है...";
 
 try{
-
 const data=new FormData();
 
 data.append("text",text);
-data.append("voice",voice);
-data.append("cartoon",cartoon);
+data.append("voice",voice.value);
+data.append("cartoon",cartoon.value);
+data.append("speed",speed.value);
+data.append("pitch",pitch.value);
 
 const response=await fetch(API_URL,{
 method:"POST",
@@ -181,17 +199,14 @@ body:data
 });
 
 if(!response.ok){
-throw new Error(await response.text());
+const error=await response.json();
+throw new Error(error.error || "Server error");
 }
 
 const blob=await response.blob();
 
 if(!blob.type.includes("audio")){
-throw new Error("Backend ने आवाज़ नहीं भेजी।");
-}
-
-if(oldURL){
-URL.revokeObjectURL(oldURL);
+throw new Error("आवाज़ नहीं मिली।");
 }
 
 oldURL=URL.createObjectURL(blob);
@@ -203,18 +218,11 @@ download.style.display="block";
 status.textContent="✅ आवाज़ तैयार है!";
 
 }catch(error){
-
 status.textContent="Error: "+error.message;
-
 }finally{
-
 button.disabled=false;
-
 }
-
 }
-
 </script>
-
 </body>
 </html>
