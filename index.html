@@ -1,736 +1,393 @@
 <!DOCTYPE html>
 <html lang="hi">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SAMNAN AI Voice Studio</title>
 
 <style>
-
-*{
-box-sizing:border-box;
+* {
+    box-sizing: border-box;
 }
 
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#090d18;
-color:white;
+body {
+    margin: 0;
+    padding: 15px;
+    background: #100b20;
+    color: white;
+    font-family: Arial, sans-serif;
 }
 
-.container{
-max-width:850px;
-margin:auto;
-padding:20px;
+.container {
+    max-width: 750px;
+    margin: auto;
 }
 
-header{
-text-align:center;
-padding:25px 10px;
+h1 {
+    text-align: center;
+    color: #c9a7ff;
 }
 
-h1{
-font-size:32px;
-color:#b6a5ff;
+.card {
+    background: #211637;
+    padding: 18px;
+    border-radius: 15px;
+    margin: 20px 0;
 }
 
-.subtitle{
-color:#aab3ca;
+textarea, select, input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: none;
 }
 
-.card{
-background:#131a2b;
-border:1px solid #28334d;
-border-radius:18px;
-padding:20px;
-margin:20px 0;
+textarea {
+    min-height: 100px;
+    resize: vertical;
 }
 
-h2{
-color:#b6a5ff;
-margin-top:0;
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #9147ff;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
 }
 
-label{
-display:block;
-margin:15px 0 8px;
-font-weight:bold;
+button:disabled {
+    opacity: 0.5;
 }
 
-textarea,
-select,
-input[type=file]{
-width:100%;
-background:#0c1322;
-color:white;
-border:1px solid #35415f;
-border-radius:10px;
-padding:12px;
-font-size:15px;
+.scene {
+    background: #302044;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 12px;
 }
 
-textarea{
-min-height:150px;
-resize:vertical;
+.scene img {
+    width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    margin-top: 10px;
+    border-radius: 8px;
 }
 
-input[type=range]{
-width:100%;
-accent-color:#a68cff;
+.status {
+    color: #d7baff;
+    margin-top: 12px;
+    white-space: pre-wrap;
 }
 
-button{
-border:none;
-border-radius:12px;
-padding:14px;
-font-size:15px;
-font-weight:bold;
-cursor:pointer;
+video {
+    width: 100%;
+    margin-top: 15px;
 }
-
-button:disabled{
-opacity:0.6;
-}
-
-.primary{
-width:100%;
-margin-top:18px;
-background:linear-gradient(
-90deg,#8ea5ff,#d58cff
-);
-color:#101020;
-}
-
-.download{
-width:100%;
-margin-top:12px;
-background:#26324d;
-color:white;
-}
-
-.status{
-background:#0c1322;
-padding:12px;
-border-radius:10px;
-margin-top:15px;
-color:#c6d1ed;
-font-size:14px;
-white-space:pre-wrap;
-}
-
-.grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:15px;
-}
-
-audio,
-video{
-width:100%;
-margin-top:15px;
-}
-
-video{
-border-radius:15px;
-background:black;
-}
-
-.note{
-color:#aab3ca;
-font-size:13px;
-line-height:1.5;
-}
-
-footer{
-text-align:center;
-color:#71809f;
-padding:20px;
-font-size:12px;
-}
-
-@media(max-width:560px){
-
-.grid{
-grid-template-columns:1fr;
-}
-
-.card{
-padding:16px;
-}
-
-}
-
 </style>
-
 </head>
 
 <body>
 
 <div class="container">
 
-<header>
+<h1>🎙️ SAMNAN AI VOICE STUDIO</h1>
 
-<div>✨ SAMNAN PRESENTS</div>
+<div class="card">
 
-<h1>🎙 AI Voice Studio</h1>
+<h2>AI Voice Generator</h2>
 
-<p class="subtitle">
-Create AI Voice & Videos
-</p>
+<textarea id="text" placeholder="अपनी स्क्रिप्ट यहाँ लिखें..."></textarea>
 
-</header>
-
-
-<!-- AI VOICE STUDIO -->
-
-<section class="card">
-
-<h2>🎙 AI Voice Generator</h2>
-
-<label>Apna Text Likho</label>
-
-<textarea id="text"
-placeholder="Yahan apni script likho..."></textarea>
-
-
-<label>AI Voice Select Karo</label>
-
+<label>Voice Select करें</label>
 <select id="voice">
-
-<option value="hi-IN-MadhurNeural">
-Hindi Male - Madhur
-</option>
-
-<option value="hi-IN-SwaraNeural">
-Hindi Female - Swara
-</option>
-
-<option value="en-US-GuyNeural">
-English Male - Guy
-</option>
-
-<option value="en-US-JennyNeural">
-English Female - Jenny
-</option>
-
+<option value="hi-IN-MadhurNeural">Hindi Male</option>
+<option value="hi-IN-SwaraNeural">Hindi Female</option>
+<option value="en-US-GuyNeural">English Male</option>
+<option value="en-US-JennyNeural">English Female</option>
 </select>
 
-
-<label>Cartoon Voice Effect</label>
-
+<label>Cartoon Voice</label>
 <select id="cartoon">
-
-<option value="normal">Normal Voice</option>
-
-<option value="mouse">Mouse Voice</option>
-
-<option value="chipmunk">Chipmunk Voice</option>
-
-<option value="robot">Robot Voice</option>
-
-<option value="monster">Monster Voice</option>
-
-<option value="comedy">Comedy Voice</option>
-
+<option value="normal">Normal</option>
+<option value="mouse">Mouse</option>
+<option value="chipmunk">Chipmunk</option>
+<option value="robot">Robot</option>
+<option value="monster">Monster</option>
+<option value="comedy">Comedy</option>
 </select>
 
+<label>Speed</label>
+<input type="range" id="speed" min="-50" max="100" value="0">
 
-<div class="grid">
+<label>Pitch</label>
+<input type="range" id="pitch" min="-50" max="50" value="0">
 
-<div>
+<button onclick="generateVoice()">Generate Voice</button>
 
-<label>
-Speed:
-<span id="speedValue">0</span>%
-</label>
+<audio id="audioPlayer" controls style="width:100%;margin-top:15px"></audio>
 
-<input type="range"
-id="speed"
-min="-50"
-max="100"
-value="0"
-oninput="speedValue.textContent=this.value">
+<a id="voiceDownload" download="samnan-voice.mp3"></a>
+
+<div class="status" id="voiceStatus"></div>
 
 </div>
 
 
-<div>
+<div class="card">
 
-<label>
-Pitch:
-<span id="pitchValue">0</span> Hz
-</label>
+<h2>🎬 Scene-by-Scene Video Maker</h2>
 
-<input type="range"
-id="pitch"
-min="-50"
-max="50"
-value="0"
-oninput="pitchValue.textContent=this.value">
+<p>हर सीन की स्क्रिप्ट और उसकी फोटो अलग-अलग चुनें।</p>
 
-</div>
+<div id="scenes"></div>
 
-</div>
+<button onclick="addScene()">➕ Add New Scene</button>
 
-
-<button
-class="primary"
-id="voiceButton"
-onclick="generateVoice()">
-
-🎙 Generate AI Voice
-
-</button>
-
-
-<div class="status" id="status">
-
-Text likho aur Generate AI Voice dabao.
-
-</div>
-
-
-<audio id="player" controls hidden></audio>
-
-
-<a id="download"
-download="SAMNAN-AI-VOICE.mp3"
-hidden>
-
-<button class="download">
-
-⬇ Download MP3
-
-</button>
-
-</a>
-
-</section>
-
-
-
-<!-- AI VIDEO MAKER -->
-
-<section class="card">
-
-<h2>🎬 AI Video Maker</h2>
-
-<p class="note">
-
-Apni photos aur voice se video banao.
-
-</p>
-
-
-<label>📸 Select Photos</label>
-
-<input type="file"
-id="photos"
-accept="image/*"
-multiple>
-
-
-<label>🎙 Upload Apni Voice (Optional)</label>
-
-<input type="file"
-id="videoAudio"
-accept="audio/*">
-
-
-<p class="note">
-
-Agar apni voice upload nahi karoge,
-to upar generate ki hui AI voice
-video mein use hogi.
-
-</p>
-
-
-<label>📱 Video Size</label>
-
+<label>Video Format</label>
 <select id="videoSize">
-
-<option value="9:16">
-Instagram Reel / YouTube Shorts
-</option>
-
-<option value="16:9">
-YouTube Landscape Video
-</option>
-
+<option value="9:16">9:16 - Instagram Reel / Shorts</option>
+<option value="16:9">16:9 - YouTube Video</option>
 </select>
 
-
-<button
-class="primary"
-id="videoButton"
-onclick="generateVideo()">
-
-🎬 Generate Video
-
+<button id="createVideoBtn" onclick="generateSceneVideo()">
+🎬 Create Final Video
 </button>
 
+<div class="status" id="videoStatus"></div>
 
-<div class="status" id="videoStatus">
+<video id="videoPlayer" controls></video>
 
-Photos select karo aur video banao.
-
-</div>
-
-
-<video id="videoPlayer"
-controls
-playsinline
-hidden>
-</video>
-
-
-<a id="videoDownload"
-download="SAMNAN-AI-VIDEO.mp4"
-hidden>
-
-<button class="download">
-
-⬇ Download MP4 Video
-
-</button>
-
+<a id="videoDownload" download="samnan-scene-video.mp4">
+<button>Download Final Video</button>
 </a>
 
-</section>
-
-
-<footer>
-
-Made with ❤️ by SAMNAN AI
-
-</footer>
-
 </div>
 
+</div>
 
 <script>
 
-const API =
-"https://samnan-ai-voice-backend.onrender.com";
-
-const $ = id =>
-document.getElementById(id);
-
-let audioURL = null;
+const API = "https://samnan-ai-voice-backend.onrender.com";
 
 let audioBlob = null;
+let sceneNumber = 0;
 
-let videoURL = null;
+async function generateVoice() {
 
+    const status = document.getElementById("voiceStatus");
+    status.innerText = "Voice generate हो रही है...";
 
+    const form = new FormData();
 
-// GENERATE AI VOICE
+    form.append("text", document.getElementById("text").value);
+    form.append("voice", document.getElementById("voice").value);
+    form.append("cartoon", document.getElementById("cartoon").value);
+    form.append("speed", document.getElementById("speed").value);
+    form.append("pitch", document.getElementById("pitch").value);
 
-async function generateVoice(){
+    try {
 
-const text = $("text").value.trim();
+        const response = await fetch(API + "/voice", {
+            method: "POST",
+            body: form
+        });
 
-if(!text){
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
 
-$("status").innerText =
-"Pehle text likho.";
+        audioBlob = await response.blob();
 
-return;
+        const url = URL.createObjectURL(audioBlob);
 
-}
+        document.getElementById("audioPlayer").src = url;
 
-$("voiceButton").disabled = true;
+        const download = document.getElementById("voiceDownload");
+        download.href = url;
+        download.click();
 
-$("status").innerText =
-"⏳ AI Voice generate ho rahi hai...";
+        status.innerText = "Voice तैयार है!";
 
-$("player").hidden = true;
-
-$("download").hidden = true;
-
-audioBlob = null;
-
-try{
-
-const form = new FormData();
-
-form.append("text",text);
-
-form.append(
-"voice",
-$("voice").value
-);
-
-form.append(
-"cartoon",
-$("cartoon").value
-);
-
-form.append(
-"speed",
-$("speed").value
-);
-
-form.append(
-"pitch",
-$("pitch").value
-);
-
-
-const response = await fetch(
-
-API + "/voice",
-
-{
-
-method:"POST",
-
-body:form
-
-}
-
-);
-
-
-if(!response.ok){
-
-const error =
-await response.json();
-
-throw new Error(
-error.error || error.detail ||
-"Voice generate nahi hui"
-);
-
+    } catch (error) {
+        status.innerText = "Error: " + error.message;
+    }
 }
 
 
-audioBlob =
-await response.blob();
+function addScene() {
 
+    sceneNumber++;
 
-if(audioURL){
+    const scene = document.createElement("div");
 
-URL.revokeObjectURL(audioURL);
+    scene.className = "scene";
 
+    scene.innerHTML = `
+        <h3>Scene ${sceneNumber}</h3>
+
+        <textarea class="sceneText"
+        placeholder="इस सीन की स्क्रिप्ट लिखें..."></textarea>
+
+        <label>इस सीन की फोटो चुनें</label>
+
+        <input type="file"
+        class="scenePhoto"
+        accept="image/*">
+
+        <img class="preview" style="display:none">
+
+        <button type="button" onclick="removeScene(this)">
+        Remove Scene
+        </button>
+    `;
+
+    const photoInput = scene.querySelector(".scenePhoto");
+    const preview = scene.querySelector(".preview");
+
+    photoInput.addEventListener("change", function() {
+
+        const file = this.files[0];
+
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+        }
+
+    });
+
+    document.getElementById("scenes").appendChild(scene);
 }
 
 
-audioURL =
-URL.createObjectURL(audioBlob);
+function removeScene(button) {
 
-
-$("player").src = audioURL;
-
-$("player").hidden = false;
-
-
-$("download").href = audioURL;
-
-$("download").hidden = false;
-
-
-$("status").innerText =
-
-"✅ AI Voice ready hai!";
-
-}catch(error){
-
-$("status").innerText =
-
-"❌ " + error.message;
-
-}finally{
-
-$("voiceButton").disabled = false;
-
-}
+    button.parentElement.remove();
 
 }
 
 
+async function generateSceneVideo() {
 
+    const status = document.getElementById("videoStatus");
+    const createButton = document.getElementById("createVideoBtn");
 
-// GENERATE VIDEO
+    const sceneElements = document.querySelectorAll(".scene");
 
-async function generateVideo(){
+    if (sceneElements.length === 0) {
+        status.innerText = "पहले कम से कम एक Scene जोड़ें।";
+        return;
+    }
 
+    const scenes = [];
 
-const photos = $("photos").files;
+    for (const scene of sceneElements) {
 
-const uploadedAudio =
+        const text = scene.querySelector(".sceneText").value.trim();
+        const photo = scene.querySelector(".scenePhoto").files[0];
 
-$("videoAudio").files[0];
+        if (!text || !photo) {
+            status.innerText = "हर Scene में स्क्रिप्ट और फोटो दोनों जरूरी हैं।";
+            return;
+        }
 
-const aspect =
+        scenes.push({text, photo});
 
-$("videoSize").value;
+    }
 
+    createButton.disabled = true;
 
-if(photos.length === 0){
+    try {
 
-$("videoStatus").innerText =
+        const audios = [];
 
-"❌ Pehle photos select karo.";
+        for (let i = 0; i < scenes.length; i++) {
 
-return;
+            status.innerText =
+            `Scene ${i + 1} की आवाज़ तैयार हो रही है...`;
+
+            const form = new FormData();
+
+            form.append("text", scenes[i].text);
+            form.append("voice", document.getElementById("voice").value);
+            form.append("cartoon", document.getElementById("cartoon").value);
+            form.append("speed", document.getElementById("speed").value);
+            form.append("pitch", document.getElementById("pitch").value);
+
+            const response = await fetch(API + "/voice", {
+                method: "POST",
+                body: form
+            });
+
+            if (!response.ok) {
+                throw new Error("Scene " + (i + 1) + " की आवाज़ नहीं बनी।");
+            }
+
+            audios.push(await response.blob());
+
+        }
+
+        status.innerText = "सभी आवाज़ें तैयार हैं। अब वीडियो बन रहा है...";
+
+        const videoForm = new FormData();
+
+        scenes.forEach((scene, index) => {
+
+            videoForm.append("photos", scene.photo);
+            videoForm.append(
+                "audios",
+                audios[index],
+                `scene-${index + 1}.mp3`
+            );
+
+        });
+
+        videoForm.append(
+            "aspect",
+            document.getElementById("videoSize").value
+        );
+
+        const response = await fetch(API + "/video-scenes", {
+            method: "POST",
+            body: videoForm
+        });
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const videoBlob = await response.blob();
+
+        const videoURL = URL.createObjectURL(videoBlob);
+
+        document.getElementById("videoPlayer").src = videoURL;
+        document.getElementById("videoDownload").href = videoURL;
+
+        status.innerText = "🎉 आपका Scene-by-Scene Video तैयार है!";
+
+    } catch (error) {
+
+        status.innerText = "Error: " + error.message;
+
+    } finally {
+
+        createButton.disabled = false;
+
+    }
 
 }
 
 
-if(photos.length > 20){
-
-$("videoStatus").innerText =
-
-"❌ Maximum 20 photos select karo.";
-
-return;
-
-}
-
-
-let voice = uploadedAudio || audioBlob;
-
-
-if(!voice){
-
-$("videoStatus").innerText =
-
-"❌ Pehle AI Voice generate karo ya apni audio upload karo.";
-
-return;
-
-}
-
-
-$("videoButton").disabled = true;
-
-
-$("videoStatus").innerText =
-
-"⏳ Video ban rahi hai... Thoda wait karo.";
-
-
-$("videoDownload").hidden = true;
-
-$("videoPlayer").hidden = true;
-
-
-const form = new FormData();
-
-
-for(const photo of photos){
-
-form.append("photos",photo);
-
-}
-
-
-form.append(
-
-"audio",
-
-voice,
-
-"voice.mp3"
-
-);
-
-
-form.append("aspect",aspect);
-
-
-try{
-
-
-const response = await fetch(
-
-API + "/video",
-
-{
-
-method:"POST",
-
-body:form
-
-}
-
-);
-
-
-if(!response.ok){
-
-const error =
-
-await response.json();
-
-throw new Error(
-
-error.error || error.detail ||
-
-"Video generate nahi hui"
-
-);
-
-}
-
-
-const videoBlob =
-
-await response.blob();
-
-
-if(videoURL){
-
-URL.revokeObjectURL(videoURL);
-
-}
-
-
-videoURL =
-
-URL.createObjectURL(videoBlob);
-
-
-$("videoPlayer").src = videoURL;
-
-$("videoPlayer").hidden = false;
-
-$("videoPlayer").load();
-
-
-$("videoDownload").href = videoURL;
-
-$("videoDownload").hidden = false;
-
-
-$("videoStatus").innerText =
-
-"🎉 Video ready hai! Ab MP4 download karo.";
-
-
-}catch(error){
-
-$("videoStatus").innerText =
-
-"❌ " + error.message;
-
-}finally{
-
-$("videoButton").disabled = false;
-
-}
-
-}
+// शुरुआत में दो Scene दिखाई देंगे।
+addScene();
+addScene();
 
 </script>
 
 </body>
-
 </html>
