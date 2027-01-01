@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>SAMNAN AI Voice Studio</title>
 
 <style>
@@ -45,7 +46,6 @@ textarea, select, input {
 
 textarea {
     min-height: 100px;
-    resize: vertical;
 }
 
 button {
@@ -85,6 +85,37 @@ button:disabled {
     white-space: pre-wrap;
 }
 
+.progress-box {
+    display: none;
+    margin-top: 20px;
+    background: #170e29;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 18px;
+    background: #413052;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #9147ff, #d08aff);
+    transition: width 0.5s;
+}
+
+.progress-number {
+    text-align: center;
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
 video {
     width: 100%;
     margin-top: 15px;
@@ -100,11 +131,12 @@ video {
 
 <div class="card">
 
-<h2>AI Voice Generator</h2>
+<h2>🎤 AI Voice Generator</h2>
 
-<textarea id="text" placeholder="अपनी स्क्रिप्ट यहाँ लिखें..."></textarea>
+<textarea id="text" placeholder="अपनी स्क्रिप्ट लिखें..."></textarea>
 
 <label>Voice Select करें</label>
+
 <select id="voice">
 <option value="hi-IN-MadhurNeural">Hindi Male</option>
 <option value="hi-IN-SwaraNeural">Hindi Female</option>
@@ -113,6 +145,7 @@ video {
 </select>
 
 <label>Cartoon Voice</label>
+
 <select id="cartoon">
 <option value="normal">Normal</option>
 <option value="mouse">Mouse</option>
@@ -132,8 +165,6 @@ video {
 
 <audio id="audioPlayer" controls style="width:100%;margin-top:15px"></audio>
 
-<a id="voiceDownload" download="samnan-voice.mp3"></a>
-
 <div class="status" id="voiceStatus"></div>
 
 </div>
@@ -141,46 +172,60 @@ video {
 
 <div class="card">
 
-<h2>🎬 Scene-by-Scene Video Maker</h2>
+<h2>🎬 AI Scene Video Maker</h2>
 
-<p>हर सीन की स्क्रिप्ट और उसकी फोटो अलग-अलग चुनें।</p>
+<p>हर Scene की स्क्रिप्ट और फोटो अलग-अलग लगाएँ।</p>
 
 <div id="scenes"></div>
 
 <button onclick="addScene()">➕ Add New Scene</button>
 
 <label>Video Format</label>
+
 <select id="videoSize">
-<option value="9:16">9:16 - Instagram Reel / Shorts</option>
-<option value="16:9">16:9 - YouTube Video</option>
+<option value="9:16">9:16 - Reels / Shorts</option>
+<option value="16:9">16:9 - YouTube</option>
 </select>
 
 <button id="createVideoBtn" onclick="generateSceneVideo()">
 🎬 Create Final Video
 </button>
 
+<div class="progress-box" id="progressBox">
+
+<h3 id="progressMessage">वीडियो तैयार हो रहा है...</h3>
+
+<div class="progress-track">
+<div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="progress-number" id="progressNumber">0%</div>
+
+</div>
+
 <div class="status" id="videoStatus"></div>
 
-<video id="videoPlayer" controls></video>
+<video id="videoPlayer" controls style="display:none"></video>
 
-<a id="videoDownload" download="samnan-scene-video.mp4">
-<button>Download Final Video</button>
+<a id="videoDownload" download="samnan-scene-video.mp4" style="display:none">
+<button>⬇️ Download Final Video</button>
 </a>
 
 </div>
 
 </div>
 
+
 <script>
 
 const API = "https://samnan-ai-voice-backend.onrender.com";
 
-let audioBlob = null;
 let sceneNumber = 0;
 
 async function generateVoice() {
 
     const status = document.getElementById("voiceStatus");
+
     status.innerText = "Voice generate हो रही है...";
 
     const form = new FormData();
@@ -202,21 +247,20 @@ async function generateVoice() {
             throw new Error(await response.text());
         }
 
-        audioBlob = await response.blob();
+        const blob = await response.blob();
 
-        const url = URL.createObjectURL(audioBlob);
+        const url = URL.createObjectURL(blob);
 
         document.getElementById("audioPlayer").src = url;
 
-        const download = document.getElementById("voiceDownload");
-        download.href = url;
-        download.click();
-
-        status.innerText = "Voice तैयार है!";
+        status.innerText = "✅ Voice तैयार है!";
 
     } catch (error) {
-        status.innerText = "Error: " + error.message;
+
+        status.innerText = "❌ " + error.message;
+
     }
+
 }
 
 
@@ -232,13 +276,11 @@ function addScene() {
         <h3>Scene ${sceneNumber}</h3>
 
         <textarea class="sceneText"
-        placeholder="इस सीन की स्क्रिप्ट लिखें..."></textarea>
+        placeholder="इस Scene की स्क्रिप्ट लिखें..."></textarea>
 
-        <label>इस सीन की फोटो चुनें</label>
+        <label>इस Scene की फोटो चुनें</label>
 
-        <input type="file"
-        class="scenePhoto"
-        accept="image/*">
+        <input type="file" class="scenePhoto" accept="image/*">
 
         <img class="preview" style="display:none">
 
@@ -247,21 +289,22 @@ function addScene() {
         </button>
     `;
 
-    const photoInput = scene.querySelector(".scenePhoto");
+    const input = scene.querySelector(".scenePhoto");
     const preview = scene.querySelector(".preview");
 
-    photoInput.addEventListener("change", function() {
+    input.addEventListener("change", function() {
 
-        const file = this.files[0];
+        if (this.files[0]) {
 
-        if (file) {
-            preview.src = URL.createObjectURL(file);
+            preview.src = URL.createObjectURL(this.files[0]);
             preview.style.display = "block";
+
         }
 
     });
 
     document.getElementById("scenes").appendChild(scene);
+
 }
 
 
@@ -272,48 +315,82 @@ function removeScene(button) {
 }
 
 
+function updateProgress(percent, message) {
+
+    document.getElementById("progressBox").style.display = "block";
+
+    document.getElementById("progressFill").style.width = percent + "%";
+
+    document.getElementById("progressNumber").innerText = percent + "%";
+
+    document.getElementById("progressMessage").innerText = message;
+
+}
+
+
+function sleep(ms) {
+
+    return new Promise(resolve => setTimeout(resolve, ms));
+
+}
+
+
 async function generateSceneVideo() {
 
     const status = document.getElementById("videoStatus");
-    const createButton = document.getElementById("createVideoBtn");
 
-    const sceneElements = document.querySelectorAll(".scene");
+    const button = document.getElementById("createVideoBtn");
 
-    if (sceneElements.length === 0) {
-        status.innerText = "पहले कम से कम एक Scene जोड़ें।";
+    const scenes = [...document.querySelectorAll(".scene")];
+
+    if (scenes.length === 0) {
+
+        status.innerText = "पहले Scene जोड़ें।";
         return;
+
     }
 
-    const scenes = [];
+    const sceneData = [];
 
-    for (const scene of sceneElements) {
+    for (const scene of scenes) {
 
         const text = scene.querySelector(".sceneText").value.trim();
+
         const photo = scene.querySelector(".scenePhoto").files[0];
 
         if (!text || !photo) {
-            status.innerText = "हर Scene में स्क्रिप्ट और फोटो दोनों जरूरी हैं।";
+
+            status.innerText = "हर Scene में स्क्रिप्ट और फोटो जरूरी है।";
             return;
+
         }
 
-        scenes.push({text, photo});
+        sceneData.push({text, photo});
 
     }
 
-    createButton.disabled = true;
+    button.disabled = true;
+
+    document.getElementById("videoPlayer").style.display = "none";
+
+    document.getElementById("videoDownload").style.display = "none";
+
+    updateProgress(0, "🎙️ आवाज़ तैयार हो रही है...");
 
     try {
 
         const audios = [];
 
-        for (let i = 0; i < scenes.length; i++) {
+        for (let i = 0; i < sceneData.length; i++) {
 
-            status.innerText =
-            `Scene ${i + 1} की आवाज़ तैयार हो रही है...`;
+            updateProgress(
+                Math.round((i / sceneData.length) * 15),
+                `🎙️ Scene ${i + 1} की आवाज़ तैयार हो रही है...`
+            );
 
             const form = new FormData();
 
-            form.append("text", scenes[i].text);
+            form.append("text", sceneData[i].text);
             form.append("voice", document.getElementById("voice").value);
             form.append("cartoon", document.getElementById("cartoon").value);
             form.append("speed", document.getElementById("speed").value);
@@ -325,24 +402,25 @@ async function generateSceneVideo() {
             });
 
             if (!response.ok) {
-                throw new Error("Scene " + (i + 1) + " की आवाज़ नहीं बनी।");
+                throw new Error("Scene " + (i + 1) + " की Voice नहीं बनी।");
             }
 
             audios.push(await response.blob());
 
         }
 
-        status.innerText = "सभी आवाज़ें तैयार हैं। अब वीडियो बन रहा है...";
+        updateProgress(15, "📤 Photos और Audio Backend पर भेजे जा रहे हैं...");
 
         const videoForm = new FormData();
 
-        scenes.forEach((scene, index) => {
+        sceneData.forEach((scene, i) => {
 
             videoForm.append("photos", scene.photo);
+
             videoForm.append(
                 "audios",
-                audios[index],
-                `scene-${index + 1}.mp3`
+                audios[i],
+                `scene-${i + 1}.mp3`
             );
 
         });
@@ -361,29 +439,87 @@ async function generateSceneVideo() {
             throw new Error(await response.text());
         }
 
-        const videoBlob = await response.blob();
+        const result = await response.json();
+
+        const jobId = result.job_id;
+
+        if (!jobId) {
+            throw new Error("Backend ने Job ID नहीं दी।");
+        }
+
+        let finished = false;
+
+        while (!finished) {
+
+            await sleep(2000);
+
+            const progressResponse = await fetch(
+                API + "/video-progress/" + jobId
+            );
+
+            if (!progressResponse.ok) {
+                throw new Error("Progress प्राप्त नहीं हुई।");
+            }
+
+            const progress = await progressResponse.json();
+
+            updateProgress(
+                progress.progress,
+                "🎬 " + progress.message
+            );
+
+            if (progress.status === "failed") {
+                throw new Error(progress.message);
+            }
+
+            if (progress.status === "completed") {
+                finished = true;
+            }
+
+        }
+
+        updateProgress(100, "✅ आपका वीडियो तैयार है!");
+
+        status.innerText = "🎉 Video Successfully Created!";
+
+        const videoResponse = await fetch(
+            API + "/video-result/" + jobId
+        );
+
+        if (!videoResponse.ok) {
+            throw new Error("Video download नहीं हो पाया।");
+        }
+
+        const videoBlob = await videoResponse.blob();
 
         const videoURL = URL.createObjectURL(videoBlob);
 
-        document.getElementById("videoPlayer").src = videoURL;
-        document.getElementById("videoDownload").href = videoURL;
+        const player = document.getElementById("videoPlayer");
 
-        status.innerText = "🎉 आपका Scene-by-Scene Video तैयार है!";
+        player.src = videoURL;
+        player.style.display = "block";
+
+        const download = document.getElementById("videoDownload");
+
+        download.href = videoURL;
+        download.style.display = "block";
 
     } catch (error) {
 
-        status.innerText = "Error: " + error.message;
+        status.innerText = "❌ Error: " + error.message;
+
+        document.getElementById("progressMessage").innerText =
+            "वीडियो बनाने में समस्या आई।";
 
     } finally {
 
-        createButton.disabled = false;
+        button.disabled = false;
 
     }
 
 }
 
 
-// शुरुआत में दो Scene दिखाई देंगे।
 addScene();
 addScene();
 
